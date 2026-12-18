@@ -23,12 +23,12 @@ if (nextRow) {
 } else {                                                            // first run: import the old db.json if it exists, else create the admin
   const old = fs.existsSync("db.json") ? JSON.parse(fs.readFileSync("db.json")) : null;
   db = { next: old?.next || 2, ...Object.fromEntries(TABLES.map(t => [t, old?.[t] || []])) };
-  if (!old) db.users.push({ id: 1, name: "Admin", username: "admin", role: "admin", pw: hash("admin123") });
+  if (!old) db.users.push({ id: 1, name: "Admin", username: "admin", role: "admin", pw: hash(process.env.ADMIN_PASSWORD || "admin123") });   // on a host, set ADMIN_PASSWORD before the first start
   else console.log("Imported db.json into exam.db (you can keep db.json as a backup)");
   fresh = true;
 }
 const stRow = sql.prepare("SELECT v FROM meta WHERE k='settings'").get();
-db.settings = { siteName: "Exam System", minutes: 10, pass: 50, shuffle: true, showAnswers: true, ...(stRow ? JSON.parse(stRow.v) : {}) };
+db.settings = { siteName: "Bule Hora University", minutes: 10, pass: 50, shuffle: true, showAnswers: true, allowSignup: true, signupCode: "", ...(stRow ? JSON.parse(stRow.v) : {}) };
 function flush(tables) {
   sql.exec("BEGIN");
   try {
@@ -279,13 +279,32 @@ const enrolled = (e, uid) => !e.courseId || db.courses.some(c => c.id === e.cour
 const canManage = (u, c) => c && (u.role === "admin" || c.teacherId === u.id);
 const userInfo = id => { const u = db.users.find(x => x.id === id); return u ? { id: u.id, name: u.name, username: u.username } : null; };
 
-app.get("/api/public", (req, res) => res.json({ siteName: db.settings.siteName }));
-app.get("/api/settings", auth(), (req, res) => res.json(db.settings));
+app.get("/api/backup", auth("admin"), (req, res) => {   // admin downloads a consistent copy of the database
+  sql.exec("PRAGMA wal_checkpoint(TRUNCATE)");
+  res.download(path.resolve(process.env.DATA_DIR || ".", "exam.db"), `exam-backup-${new Date().toISOString().slice(0, 10)}.db`);
+});
+app.get("/api/public", (req, res) => res.json({ siteName: db.settings.siteName, allowSignup: !!db.settings.allowSignup, needsCode: !!db.settings.signupCode }));
+const signups = new Map();   // simple per-connection limit: 10 sign-ups per hour
+app.post("/api/signup", async (req, res) => {
+  const st = db.settings;
+  if (!st.allowSignup) return res.status(400).json({ error: "Sign-up is closed. Ask your teacher or administrator for an account." });
+  const ip = req.headers["cf-connecting-ip"] || req.ip, now = Date.now(), hits = (signups.get(ip) || []).filter(t => now - t < 3600000);
+  if (hits.length >= 10) return res.status(429).json({ error: "Too many sign-ups from this connection. Please try again later." });
+  const { name, username, password, code } = req.body || {};
+  if (st.signupCode && String(code || "").trim() !== st.signupCode) return res.status(400).json({ error: "Wrong sign-up code" });
+  const n = String(name || "").trim(), u = String(username || "").trim(), pw = String(password || "");
+  if (n.length < 2 || n.length > 60 || !/^[A-Za-z0-9._-]{3,30}$/.test(u) || pw.length < 6) return res.status(400).json({ error: "Check your name, username (3-30 letters or numbers) and password (at least 6 characters)" });
+  const salt = crypto.randomBytes(8).toString("hex"), hashed = salt + ":" + await scryptP(pw, salt);
+  if (db.users.some(x => x.username.toLowerCase() === u.toLowerCase())) return res.status(400).json({ error: "That username is already taken" });
+  hits.push(now); signups.set(ip, hits);
+  db.users.push({ id: db.next++, name: n, username: u, role: "student", pw: hashed }); save("users"); res.json({ ok: true });
+});
+app.get("/api/settings", auth(), (req, res) => res.json(req.user.role === "admin" ? db.settings : { ...db.settings, signupCode: undefined }));
 app.put("/api/settings", auth("admin"), (req, res) => {
   const b = req.body, st = db.settings;
   if (typeof b.siteName === "string" && b.siteName.trim()) st.siteName = b.siteName.trim().slice(0, 60);
   st.minutes = Math.min(300, Math.max(1, +b.minutes || st.minutes)); st.pass = Math.min(100, Math.max(0, +b.pass || st.pass));
-  st.shuffle = !!b.shuffle; st.showAnswers = !!b.showAnswers; save("courses"); res.json(st);
+  st.shuffle = !!b.shuffle; st.showAnswers = !!b.showAnswers; st.allowSignup = !!b.allowSignup; st.signupCode = String(b.signupCode || "").trim().slice(0, 40); save("courses"); res.json(st);
 });
 app.get("/api/courses", auth(), (req, res) => {
   const u = req.user;
