@@ -1,10 +1,10 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Bule Hora University ┬╖ Exam Portal</title>
+<title>Bule Hora University · Exam Portal</title>
 <script>try{var t=localStorage.getItem("theme");document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
 <style>
 :root{
@@ -472,8 +472,8 @@ const cap = s => String(s || "").charAt(0).toUpperCase() + String(s || "").slice
 const firstName = name => String(name || "there").trim().split(/\s+/)[0];
 const greeting = () => { const h = new Date().getHours(); return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"; };
 const today = () => new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
-const fmtDate = at => at ? new Date(at).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : "ΓÇö";
-const fmtDateTime = at => at ? new Date(at).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "ΓÇö";
+const fmtDate = at => at ? new Date(at).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : "—";
+const fmtDateTime = at => at ? new Date(at).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "—";
 const themeNow = () => document.documentElement.dataset.theme || "light";
 const badge = (text, kind = "neutral") => `<span class="badge ${kind}">${esc(text)}</span>`;
 const emptyState = (ic, title, text = "") => `<div class="empty"><div class="empty-ico">${icon(ic)}</div><b>${esc(title)}</b><p>${esc(text)}</p></div>`;
@@ -583,8 +583,8 @@ function brandHome() {
   home(false);
 }
 function shell(title, html, opts = {}) {
-  document.title = title + " ┬╖ Bule Hora Exam Portal";
-  app.innerHTML = topbar(opts) + `<main class="wrap">${html}<footer class="foot">Bule Hora University ┬╖ Online Examination Portal</footer></main>`;
+  document.title = title + " · Bule Hora Exam Portal";
+  app.innerHTML = topbar(opts) + `<main class="wrap">${html}<footer class="foot">Bule Hora University · Online Examination Portal</footer></main>`;
 }
 function goSec(id) {
   const el = $(id); if (!el) return;
@@ -611,13 +611,13 @@ async function home(keepScroll = true) {
 
 // ---------- authentication ----------
 function loginView() {
-  document.title = "Log in ┬╖ Bule Hora University";
+  document.title = "Log in · Bule Hora University";
   app.innerHTML = `<div class="auth">
     <aside class="auth-hero">
       <img src="/logo.jpg" alt="Bule Hora University logo" class="auth-logo">
       <span class="eyebrow">${icon("shield")} Secure online assessment</span>
       <h1>Exams, without the paper chase.</h1>
-      <p>Start exams, receive instant results and follow academic progress ΓÇö all in one portal built for Bule Hora University.</p>
+      <p>Start exams, receive instant results and follow academic progress — all in one portal built for Bule Hora University.</p>
       <ul class="auth-points">
         <li>${icon("check")} Instant marking for objective questions</li>
         <li>${icon("check")} Live exam monitoring and autosave</li>
@@ -640,7 +640,7 @@ function loginView() {
   $("p").onkeydown = e => { if (e.key === "Enter") login(); };
   $("u").onkeydown = e => { if (e.key === "Enter") $("p").focus(); };
   fetch("/api/public").then(r => r.json()).then(d => {
-    if (d.siteName && $("sn")) { $("sn").textContent = d.siteName; document.title = "Log in ┬╖ " + d.siteName; }
+    if (d.siteName && $("sn")) { $("sn").textContent = d.siteName; document.title = "Log in · " + d.siteName; }
     const foot = $("auth-foot"); if (foot) foot.hidden = !d.allowSignup;
     const note = $("auth-note"); if (note && d.allowSignup) note.textContent = "New students can create an account below. Staff accounts are issued by the administrator.";
   }).catch(() => {});
@@ -648,7 +648,7 @@ function loginView() {
 async function login() {
   const btn = $("lg");
   try {
-    if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Signing inΓÇª'; }
+    if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Signing in…'; }
     me = await api("login", "POST", { username: $("u").value.trim(), password: $("p").value });
     localStorage.setItem("me", JSON.stringify(me));
     toast(`Welcome back, ${firstName(me.name)}.`, "success");
@@ -675,10 +675,10 @@ function signupView() {
     <section class="auth-panel">
       <div class="auth-card">
         <h2>Create an account</h2>
-        <p class="auth-sub" id="su-sub">Checking whether sign-up is openΓÇª</p>
+        <p class="auth-sub" id="su-sub">Checking whether sign-up is open…</p>
         <div id="su-form" hidden>
           <label class="field"><span>Full name</span><input id="su_name" placeholder="e.g. Chala Bekele" autocomplete="name" maxlength="60"></label>
-          <label class="field"><span>Username / Student ID</span><input id="su_user" placeholder="3ΓÇô30 letters, numbers, dots" autocomplete="username" maxlength="30"></label>
+          <label class="field"><span>Username / Student ID</span><input id="su_user" placeholder="3–30 letters, numbers, dots" autocomplete="username" maxlength="30"></label>
           <label class="field"><span>Password</span><div class="pw"><input id="su_pass" type="password" placeholder="At least 6 characters" autocomplete="new-password"><button type="button" class="pw-toggle" onclick="togglePassword('su_pass',this)">SHOW</button></div></label>
           <label class="field" id="su-code-wrap" hidden><span>Sign-up code</span><input id="su_code" placeholder="Code from your instructor" autocomplete="off"></label>
         </div>
@@ -696,7 +696,7 @@ function signupView() {
       const btn = $("su-btn"); if (btn) btn.textContent = "Contact the administrator";
       return;
     }
-    if (sub) sub.textContent = "Register as a student ΓÇö it takes less than a minute.";
+    if (sub) sub.textContent = "Register as a student — it takes less than a minute.";
     $("su-form").hidden = false;
     $("su-code-wrap").hidden = !signupCfg.needsCode;
     $("su-btn").disabled = false;
@@ -708,11 +708,11 @@ async function signup() {
   const err = m => { $("su_err").textContent = m; };
   err("");
   if (name.length < 2) return err("Enter your full name.");
-  if (!/^[A-Za-z0-9._-]{3,30}$/.test(username)) return err("Username must be 3ΓÇô30 letters, numbers, dots or underscores.");
+  if (!/^[A-Za-z0-9._-]{3,30}$/.test(username)) return err("Username must be 3–30 letters, numbers, dots or underscores.");
   if (password.length < 6) return err("Password must be at least 6 characters.");
   const btn = $("su-btn");
   try {
-    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Creating accountΓÇª';
+    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Creating account…';
     await api("signup", "POST", { name, username, password, code: signupCfg.needsCode ? $("su_code").value.trim() : "" });
     toast("Account created. You can log in now.", "success");
     loginView();
@@ -746,7 +746,7 @@ function resTable(rs, showStudent = true) {
       <td><div class="score"><b>${p}%</b><div class="score-bar ${state === "fail" ? "low" : ""}"><i style="width:${Math.min(100, Math.max(0, p))}%"></i></div><small>${r.score}/${r.total} pts</small></div></td>
       <td><span class="badge ${state}">${label}</span></td>
       <td>${r.violations || 0}</td>
-      ${showStudent ? `<td>${r.snaps ? `<button class="btn tiny ghost" onclick="showSnaps(${r.examId},${r.studentId})">${icon("camera")} ${r.snaps}</button>` : '<span class="muted">ΓÇö</span>'}</td>` : ""}
+      ${showStudent ? `<td>${r.snaps ? `<button class="btn tiny ghost" onclick="showSnaps(${r.examId},${r.studentId})">${icon("camera")} ${r.snaps}</button>` : '<span class="muted">—</span>'}</td>` : ""}
       ${showStudent && me.role === "teacher" ? `<td><button class="btn tiny ghost" onclick="retake(${r.examId},${r.studentId})">Allow retake</button></td>` : ""}
       ${!showStudent ? `<td><button class="btn tiny ghost" onclick="reviewResult(${r.examId})">Review</button></td>` : ""}
     </tr>`;
@@ -754,7 +754,7 @@ function resTable(rs, showStudent = true) {
   return `<div class="table-card" data-filter="all">
     <div class="toolbar">
       <div class="toolbar-left">
-        <div class="search">${icon("search")}<input class="res-search" placeholder="Search student or examΓÇª" oninput="applyFilter(this)" aria-label="Search results"></div>
+        <div class="search">${icon("search")}<input class="res-search" placeholder="Search student or exam…" oninput="applyFilter(this)" aria-label="Search results"></div>
         <div class="segmented" role="group" aria-label="Filter results">
           <button class="on" onclick="setFilter(this,'all')">All</button>
           <button onclick="setFilter(this,'pass')">Passed</button>
@@ -802,7 +802,7 @@ function distChart(rs) {
   const counts = bands.map(b => rs.filter(r => { const p = pc(r); return p >= b && (b === 90 ? p <= 100 : p < b + 10); }).length);
   const max = Math.max(1, ...counts);
   return `<div class="dist" role="img" aria-label="Score distribution by 10-point band">${bands.map((b, i) =>
-    `<div class="dbar" title="${counts[i]} result(s) between ${b}% and ${b + 10}%"><b>${counts[i]}</b><div class="dbar-track"><i style="height:${Math.round(counts[i] / max * 100)}%"></i></div><small>${b}ΓÇô${b + 10}</small></div>`).join("")}</div>`;
+    `<div class="dbar" title="${counts[i]} result(s) between ${b}% and ${b + 10}%"><b>${counts[i]}</b><div class="dbar-track"><i style="height:${Math.round(counts[i] / max * 100)}%"></i></div><small>${b}–${b + 10}</small></div>`).join("")}</div>`;
 }
 function chartCard(rs, title = "Score distribution") {
   const pass = rs.filter(r => !r.pending && (r.passed ?? pc(r) >= 50)).length;
@@ -824,7 +824,7 @@ function userRow(u) {
   const search = `${u.name} ${u.username} ${u.role}`.toLowerCase();
   const kind = u.role === "teacher" ? "info" : u.role === "admin" ? "pending" : "pass";
   return `<div class="item urow" data-role="${esc(u.role)}" data-search="${esc(search)}">
-    <div class="person"><span class="avatar">${esc(initials(u.name))}</span><span><b>${esc(u.name)}</b><small>@${esc(u.username)} ┬╖ ${esc(u.role)}</small></span></div>
+    <div class="person"><span class="avatar">${esc(initials(u.name))}</span><span><b>${esc(u.name)}</b><small>@${esc(u.username)} · ${esc(u.role)}</small></span></div>
     <div class="item-actions">${badge(u.role, kind)}
       <button class="btn tiny ghost" onclick="resetPw(${u.id})">Reset password</button>
       <button class="btn tiny danger" onclick="delUser(${u.id})">Delete</button></div>
@@ -864,7 +864,7 @@ async function adminView() {
   <div id="sec-overview">
     <div class="hero"><div class="hero-in">
       <div><span class="eyebrow">${icon("spark")} Administrator workspace</span><h1>${greeting()}, ${esc(firstName(me.name))}</h1>
-      <p>${today()} ┬╖ ${st.students} students, ${st.teachers} teachers and ${st.courses} courses on the portal.</p></div>
+      <p>${today()} · ${st.students} students, ${st.teachers} teachers and ${st.courses} courses on the portal.</p></div>
       <div class="hero-side"><button class="btn ghost" onclick="exportCsv()">${icon("download")} Export results</button><button class="btn primary" onclick="goSec('add-user')">${icon("userplus")} Add a user</button></div>
     </div></div>
     <div class="statgrid">
@@ -894,10 +894,10 @@ async function adminView() {
     </div>
   </div>
   <div class="card" id="sec-users">
-    <div class="card-head"><div><h3>People</h3><p>${us.length} accounts ┬╖ ${students.length} students ┬╖ ${teachers.length} teachers</p></div><span class="chip">${admins.length} admin${admins.length === 1 ? "" : "s"}</span></div>
+    <div class="card-head"><div><h3>People</h3><p>${us.length} accounts · ${students.length} students · ${teachers.length} teachers</p></div><span class="chip">${admins.length} admin${admins.length === 1 ? "" : "s"}</span></div>
     <div class="toolbar">
       <div class="toolbar-left">
-        <div class="search">${icon("search")}<input class="user-search" placeholder="Search name, username or roleΓÇª" oninput="filterUsers(this)" aria-label="Search users"></div>
+        <div class="search">${icon("search")}<input class="user-search" placeholder="Search name, username or role…" oninput="filterUsers(this)" aria-label="Search users"></div>
         <div class="segmented" role="group" aria-label="Filter users">
           <button class="on" onclick="setUserFilter(this,'all')">All</button>
           <button onclick="setUserFilter(this,'student')">Students</button>
@@ -923,7 +923,7 @@ async function adminView() {
       <summary>${icon("upload")} Add many students at once</summary>
       <p class="muted" style="font-size:.82rem;margin:0 0 8px">One student per line: Full name, username, password. Paste straight from Excel.</p>
       <label class="field"><span>Student list</span><textarea id="bulk" rows="5" placeholder="Chala Bekele, chala, pass5678&#10;Hawi Town, hawi, pass5679"></textarea></label>
-      <label class="field"><span>Enroll them in a course (optional)</span><select id="bc2"><option value="">ΓÇö none ΓÇö</option>${courses.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select></label>
+      <label class="field"><span>Enroll them in a course (optional)</span><select id="bc2"><option value="">— none —</option>${courses.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select></label>
       <p id="bm2" class="err"></p>
       <button class="btn soft sm" onclick="bulkAdd()">${icon("userplus")} Add students</button>
     </details>
@@ -986,19 +986,19 @@ function courseCard(courses, teachers, admin, id = "") {
     <button class="btn soft sm" style="margin-bottom:16px" onclick="addCourse(${admin})">${icon("plus")} Create course</button>
     ${courses.length ? courses.map(k => `<div class="subcard course">
       <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
-        <div><b>${esc(k.name)}</b> <span class="chip">${esc(k.code)}</span>${admin ? `<span class="muted" style="font-size:.8rem"> ┬╖ ${esc(k.teacher)}</span>` : ""} <span class="muted" style="font-size:.8rem">┬╖ ${k.count} students</span></div>
+        <div><b>${esc(k.name)}</b> <span class="chip">${esc(k.code)}</span>${admin ? `<span class="muted" style="font-size:.8rem"> · ${esc(k.teacher)}</span>` : ""} <span class="muted" style="font-size:.8rem">· ${k.count} students</span></div>
         <button class="btn tiny danger" onclick="delCourse(${k.id})">Delete</button>
       </div>
       <textarea id="en${k.id}" rows="2" style="margin:10px 0 8px;min-height:auto" placeholder="Student usernames to enroll (one per line or comma separated)"></textarea>
       <div class="btn-row"><button class="btn tiny soft" onclick="enroll(${k.id})">Enroll listed</button><button class="btn tiny ghost" onclick="enroll(${k.id},true)">Enroll all students</button></div>
-      <div class="roster">${k.students.map(s => `<span class="person-chip">${esc(s.name)}<button onclick="unenroll(${k.id},${s.id})" aria-label="Remove ${esc(s.name)}">├ù</button></span>`).join("") || '<span class="muted" style="font-size:.8rem">No students enrolled yet.</span>'}</div>
+      <div class="roster">${k.students.map(s => `<span class="person-chip">${esc(s.name)}<button onclick="unenroll(${k.id},${s.id})" aria-label="Remove ${esc(s.name)}">×</button></span>`).join("") || '<span class="muted" style="font-size:.8rem">No students enrolled yet.</span>'}</div>
     </div>`).join("") : emptyState("book", "No courses yet", "Create the first course above, then enroll your students.")}
   </div>`;
 }
 function noticeList(nt) {
   if (!nt.length) return "";
   return `<div class="card" id="sec-announcements"><div class="card-head"><div><h3>Announcements</h3><p>Messages from your teachers and administrators.</p></div><span class="chip blue">${nt.length} notice${nt.length === 1 ? "" : "s"}</span></div>
-    ${nt.map(n => `<div class="notice"><b>${esc(n.author)}</b> <small>┬╖ ${n.course ? esc(n.course) + " ┬╖ " : ""}${fmtDateTime(n.at)}</small><p>${esc(n.text)}</p></div>`).join("")}</div>`;
+    ${nt.map(n => `<div class="notice"><b>${esc(n.author)}</b> <small>· ${n.course ? esc(n.course) + " · " : ""}${fmtDateTime(n.at)}</small><p>${esc(n.text)}</p></div>`).join("")}</div>`;
 }
 function noticeCard(courses, notes, id = "") {
   return `<div class="card"${id ? ` id="${id}"` : ""}>
@@ -1021,7 +1021,7 @@ async function teacherView() {
     if (!r.length) return "No attempts yet";
     const p = Math.round(r.reduce((s, x) => s + pc(x), 0) / r.length);
     const ok = Math.round(r.filter(x => resultState(x) === "pass").length / r.length * 100);
-    return `${r.length} taken ┬╖ average ${p}% ┬╖ ${ok}% passed`;
+    return `${r.length} taken · average ${p}% · ${ok}% passed`;
   };
   const avg = rs.length ? Math.round(rs.reduce((s, r) => s + pc(r), 0) / rs.length) : 0;
   const gradeCard = pend.length ? pend.map(p => `<div class="grade">
@@ -1042,7 +1042,7 @@ async function teacherView() {
   <div id="sec-overview">
     <div class="hero"><div class="hero-in">
       <div><span class="eyebrow">${icon("spark")} Teaching workspace</span><h1>${greeting()}, ${esc(firstName(me.name))}</h1>
-      <p>${today()} ┬╖ ${ex.length} exam${ex.length === 1 ? "" : "s"}, ${rs.length} attempts and ${pend.length} written answer${pend.length === 1 ? "" : "s"} to grade.</p></div>
+      <p>${today()} · ${ex.length} exam${ex.length === 1 ? "" : "s"}, ${rs.length} attempts and ${pend.length} written answer${pend.length === 1 ? "" : "s"} to grade.</p></div>
       <div class="hero-side"><button class="btn ghost" onclick="goSec('sec-results')">${icon("chart")} Results</button><button class="btn primary" onclick="goSec('sec-builder')">${icon("plus")} New exam</button></div>
     </div></div>
     <div class="statgrid">
@@ -1053,8 +1053,8 @@ async function teacherView() {
     </div>
   </div>
   <div class="card" id="sec-live">
-    <div class="card-head"><div><h3>Live exams</h3><p>Students currently writing ΓÇö refreshed every 10 seconds.</p></div><button class="iconbtn" onclick="loadLive()" title="Refresh now" aria-label="Refresh live monitor">${icon("refresh")}</button></div>
-    <div id="live" class="muted">Checking who is writingΓÇª</div>
+    <div class="card-head"><div><h3>Live exams</h3><p>Students currently writing — refreshed every 10 seconds.</p></div><button class="iconbtn" onclick="loadLive()" title="Refresh now" aria-label="Refresh live monitor">${icon("refresh")}</button></div>
+    <div id="live" class="muted">Checking who is writing…</div>
   </div>
   <div class="grid-2">
     <div class="card" id="sec-grading">
@@ -1067,7 +1067,7 @@ async function teacherView() {
   <div id="sec-exams">${myExamsCard(ex, courses, stText)}</div>
   <div class="card" id="sec-builder">
     <div class="card-head"><div><h3 id="title2">New exam</h3><p>Set the rules, add questions, then publish.</p></div><div class="btn-row"><button class="btn ghost sm" onclick="$('fq').click()">${icon("upload")} Import CSV</button><button class="btn ghost sm" onclick="csvTemplate()">Template</button></div></div>
-    <label class="field"><span>Exam title</span><input id="t" placeholder="e.g. Chapter 3 ΓÇö Cell Biology"></label>
+    <label class="field"><span>Exam title</span><input id="t" placeholder="e.g. Chapter 3 — Cell Biology"></label>
     <div class="form-row" style="margin-bottom:12px">
       <label class="field"><span>Course</span><select id="xc"><option value="">No course (open to all students)</option>${courses.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select></label>
       <label class="field"><span>Duration (minutes)</span><input id="mi" type="number" value="${cfg.minutes}" min="1"></label>
@@ -1090,7 +1090,7 @@ async function teacherView() {
         <label class="field"><span>Question type</span><select id="bt" onchange="bType()"><option value="mcq">Multiple choice (one answer)</option><option value="multi">Multiple choice (several answers)</option><option value="tf">True / False</option><option value="text">Short answer (checked automatically)</option><option value="essay">Essay / writing (teacher marks it)</option></select></label>
         <label class="field"><span>Points</span><input id="bp" type="number" min="1" value="1"></label>
       </div>
-      <label class="field"><span>Question</span><textarea id="bq" rows="2" placeholder="Type the questionΓÇª"></textarea></label>
+      <label class="field"><span>Question</span><textarea id="bq" rows="2" placeholder="Type the question…"></textarea></label>
       <div id="bf"></div>
       <label class="field"><span>Explanation shown in review (optional)</span><textarea id="bx" rows="2" placeholder="Why is this the answer?"></textarea></label>
       <div class="btn-row" style="margin-bottom:8px">
@@ -1251,9 +1251,9 @@ async function studentView() {
   <div id="sec-overview">
     <div class="hero"><div class="hero-in">
       <div><span class="eyebrow">${icon("graduation")} Student dashboard</span><h1>${greeting()}, ${esc(firstName(me.name))}</h1>
-      <p>${today()} ┬╖ ${ex.length} exam${ex.length === 1 ? "" : "s"} on your dashboard${active ? ` ┬╖ ${active} in progress` : ""}.</p></div>
+      <p>${today()} · ${ex.length} exam${ex.length === 1 ? "" : "s"} on your dashboard${active ? ` · ${active} in progress` : ""}.</p></div>
       <div class="hero-side">${next
-        ? `<div class="deadline">${icon("clock")}<div><b data-deadline="${next.closesAt}">${fmtLeftMs(next.closesAt - Date.now())}</b><small>${esc(next.title)} ┬╖ closes ${fmtDateTime(next.closesAt)}</small></div></div>`
+        ? `<div class="deadline">${icon("clock")}<div><b data-deadline="${next.closesAt}">${fmtLeftMs(next.closesAt - Date.now())}</b><small>${esc(next.title)} · closes ${fmtDateTime(next.closesAt)}</small></div></div>`
         : `<div class="deadline">${icon("check")}<div><b>No open deadlines</b><small>You are up to date</small></div></div>`}</div>
     </div></div>
     <div class="statgrid">
@@ -1264,7 +1264,7 @@ async function studentView() {
     </div>
   </div>
   <div id="sec-exams">
-    ${cs.map(k => sect(`${esc(k.name)}`, `${esc(k.code)} ┬╖ ${esc(k.teacher)}`, ex.filter(x => x.courseId === k.id))).join("")}
+    ${cs.map(k => sect(`${esc(k.name)}`, `${esc(k.code)} · ${esc(k.teacher)}`, ex.filter(x => x.courseId === k.id))).join("")}
     ${other.length || !cs.length ? sect("Other exams", "Open to every student", other) : ""}
   </div>
   <div class="card" id="sec-results">
@@ -1295,7 +1295,7 @@ async function startExam(id, status, proctor, needsCode) {
     cur = { id, title: d.title, qs: d.questions, ans: d.questions.map((_, k) => d.answers?.[k] ?? null), flag: [], i: 0, viol: d.violations || 0, end: Date.now() + d.remaining * 1000, done: false };
   } catch (x) { return toast(x.message, "error"); }
   clearInterval(timer); clearInterval(pollT);
-  shell("Exam ┬╖ " + cur.title, `
+  shell("Exam · " + cur.title, `
   <div class="page-head"><div><h1 class="page-title">${esc(cur.title)}</h1><p class="page-sub">Answer every question, then submit. Your work autosaves.</p></div>
     <div class="timer">${icon("clock")}<span id="tm">--:--</span></div></div>
   <div class="exam-shell">
@@ -1344,7 +1344,7 @@ function renderQ() {
     ${q.img ? `<img src="${esc(q.img)}" alt="Question image">` : ""}<p class="qtext">${esc(q.q)}</p>`;
   let body;
   if (q.type === "text") body = `<label class="field"><span>Your answer</span><input value="${esc(a)}" placeholder="Type your answer" autocomplete="off" oninput="setAns(this.value)"></label>`;
-  else if (q.type === "essay") body = `<label class="field"><span>Your answer</span><textarea rows="9" placeholder="Write your answer hereΓÇª" oninput="setAns(this.value);const w=$('wc');if(w)w.textContent=wordCount(this.value)">${esc(a)}</textarea></label><p class="blog-count"><span id="wc">${wordCount(a)}</span> words ┬╖ marked by your teacher</p>`;
+  else if (q.type === "essay") body = `<label class="field"><span>Your answer</span><textarea rows="9" placeholder="Write your answer here…" oninput="setAns(this.value);const w=$('wc');if(w)w.textContent=wordCount(this.value)">${esc(a)}</textarea></label><p class="blog-count"><span id="wc">${wordCount(a)}</span> words · marked by your teacher</p>`;
   else if (q.type === "multi") body = `<p class="muted" style="font-size:.82rem;margin:0 0 10px">Select all that apply.</p><div class="opts">${q.o.map((o, j) =>
     `<label class="opt"><input type="checkbox" ${(a || []).includes(j) ? "checked" : ""} onchange="toggleMulti(${j},this.checked)"><span class="opt-txt">${esc(o)}</span></label>`).join("")}</div>`;
   else body = `<div class="opts">${q.o.map((o, j) =>
@@ -1368,7 +1368,7 @@ const toggleFlag = () => { if (!cur) return; cur.flag[cur.i] = !cur.flag[cur.i];
 function setSaveState(kind) {
   const el = $("savestate"); if (!el) return;
   el.className = "savestate " + kind;
-  el.innerHTML = kind === "saving" ? '<span class="spinner"></span> SavingΓÇª' : `${icon("check")} All changes saved`;
+  el.innerHTML = kind === "saving" ? '<span class="spinner"></span> Saving…' : `${icon("check")} All changes saved`;
 }
 function persist() {
   clearTimeout(saveT);
@@ -1400,9 +1400,9 @@ async function submitExam(manual) {
 }
 function reviewRow(x, i) {
   return `<div class="review-row"><b>${i + 1}. ${esc(x.q)}</b>
-    <p class="${x.ok === null ? "muted" : x.ok ? "pass" : "fail"}">Your answer: ${esc(x.yours) || "ΓÇö"}</p>
+    <p class="${x.ok === null ? "muted" : x.ok ? "pass" : "fail"}">Your answer: ${esc(x.yours) || "—"}</p>
     ${x.ok === false && x.right ? `<p class="pass">Correct answer: ${esc(x.right)}</p>` : ""}
-    ${x.mark !== undefined ? `<p>Mark: <b>${x.mark === null ? "not graded yet" : x.mark + " / " + x.max}</b>${x.feedback ? ` ┬╖ ${esc(x.feedback)}` : ""}</p>` : ""}
+    ${x.mark !== undefined ? `<p>Mark: <b>${x.mark === null ? "not graded yet" : x.mark + " / " + x.max}</b>${x.feedback ? ` · ${esc(x.feedback)}` : ""}</p>` : ""}
     ${x.explain ? `<p class="muted">${esc(x.explain)}</p>` : ""}
   </div>`;
 }
@@ -1412,7 +1412,7 @@ function resultView(r) {
   <div class="card"><div class="result-hero">
     <div class="ring ${r.pending || passed ? "" : "fail"}" style="--p:${p}"><div class="ring-in"><b>${p}%</b><span>${r.pending ? "Pending" : passed ? "Passed" : "Not passed"}</span></div></div>
     <div class="result-copy"><h2>${esc(r.exam)}</h2>
-      <p>${r.pending ? `Awaiting grading ┬╖ ${r.pending} written answer(s) will be marked by your teacher. Score so far: <b>${r.score}/${r.total}</b> points.` : `<b>${r.score}</b> of <b>${r.total}</b> points${r.violations ? ` ┬╖ ${r.violations} warning(s)` : ""}`}</p>
+      <p>${r.pending ? `Awaiting grading · ${r.pending} written answer(s) will be marked by your teacher. Score so far: <b>${r.score}/${r.total}</b> points.` : `<b>${r.score}</b> of <b>${r.total}</b> points${r.violations ? ` · ${r.violations} warning(s)` : ""}`}</p>
       <div class="btn-row"><button class="btn primary" onclick="studentView()">${icon("left")} Back to my exams</button>${r.examId ? `<button class="btn ghost" onclick="reviewResult(${r.examId})">Review answers</button>` : ""}</div>
     </div>
   </div></div>
@@ -1423,8 +1423,8 @@ function resultView(r) {
 async function reviewResult(id) {
   try {
     const r = await api("review/" + id);
-    shell("Review ┬╖ " + r.exam, `
-    <div class="card"><div class="card-head"><div><h3>${esc(r.exam)}</h3><p>${r.pending ? "<b>Awaiting grading</b> ┬╖ " : ""}${r.score} of ${r.total} points</p></div><span class="chip ${r.passed ? "teal" : ""}">${r.percent}%</span></div>
+    shell("Review · " + r.exam, `
+    <div class="card"><div class="card-head"><div><h3>${esc(r.exam)}</h3><p>${r.pending ? "<b>Awaiting grading</b> · " : ""}${r.score} of ${r.total} points</p></div><span class="chip ${r.passed ? "teal" : ""}">${r.percent}%</span></div>
       ${r.review ? r.review.map(reviewRow).join("") : emptyState("lock", "Review unavailable", "The question review is not available for this exam.")}
       <div class="btn-row" style="margin-top:16px"><button class="btn primary" onclick="studentView()">${icon("left")} Back to my exams</button></div>
     </div>`);
@@ -1438,7 +1438,7 @@ async function showAnalysis(id) {
         <p class="muted" style="margin:0 0 14px;font-size:.84rem">Share of students who answered each question correctly. Very low means too hard or unclear; very high means too easy.</p>
         ${rows.length ? rows.map(r => `<div class="qrow"><b>${r.qi + 1}. ${esc(r.q)}</b>
           <div class="qbar"><i style="width:${r.pct === null ? 0 : Math.max(0, Math.min(100, r.pct))}%"></i></div>
-          <span class="muted" style="font-size:.78rem">${r.n} answered ┬╖ <span class="${r.pct === null ? "muted" : r.pct >= 60 ? "pass" : "fail"}">${r.pct === null ? "no data" : r.pct + "% correct"}</span></span></div>`).join("") : emptyState("chart", "No analysis yet", "Students need to submit this exam first.")}
+          <span class="muted" style="font-size:.78rem">${r.n} answered · <span class="${r.pct === null ? "muted" : r.pct >= 60 ? "pass" : "fail"}">${r.pct === null ? "no data" : r.pct + "% correct"}</span></span></div>`).join("") : emptyState("chart", "No analysis yet", "Students need to submit this exam first.")}
       </div>`, "wide");
   } catch (x) { toast(x.message, "error"); }
 }
@@ -1566,7 +1566,7 @@ function bType() {
   $("bf").innerHTML = (t === "mcq" || t === "multi")
     ? `<p class="muted" style="font-size:.8rem;margin:0 0 8px">${t === "mcq" ? "Tick the one correct option." : "Tick every correct option."} Leave unused options empty.</p>` + [0, 1, 2, 3, 4, 5].map(i => opt(i, t === "mcq" ? "radio" : "checkbox")).join("")
     : t === "tf" ? `<div class="switches" style="margin:0 0 10px"><label class="switch"><input type="radio" name="tf" value="true" checked> True</label><label class="switch"><input type="radio" name="tf" value="false"> False</label></div>`
-    : t === "text" ? `<label class="field"><span>Accepted answer(s) ΓÇö separate alternatives with |</span><input id="ba" placeholder="e.g. Addis Ababa | Addis Abeba"></label>`
+    : t === "text" ? `<label class="field"><span>Accepted answer(s) — separate alternatives with |</span><input id="ba" placeholder="e.g. Addis Ababa | Addis Abeba"></label>`
     : `<label class="field"><span>Marking guide / model answer (only teachers see this)</span><textarea id="bg" rows="3"></textarea></label>`;
   $("bp").value = t === "essay" ? 5 : 1;
 }
@@ -1694,7 +1694,7 @@ async function loadLive() {
     const d = await api("live"), fmt = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
     box.innerHTML = d.length ? d.map(e => `<div class="subcard" style="margin-bottom:10px">
       <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
-        <div><b>${esc(e.title)}</b> <span class="muted" style="font-size:.78rem">┬╖ ${e.students.length} writing ┬╖ ${e.minutes} min total</span></div>
+        <div><b>${esc(e.title)}</b> <span class="muted" style="font-size:.78rem">· ${e.students.length} writing · ${e.minutes} min total</span></div>
         <div class="btn-row">${[-5, 5, 10, 15].map(n => `<button class="btn tiny ghost" onclick="adjustTime(${e.examId},${n})">${n > 0 ? "+" : ""}${n} min</button>`).join("")}</div>
       </div>
       <div class="tablewrap"><table class="table" style="min-width:520px"><thead><tr><th>Student</th><th>Time left</th><th>Answered</th><th>Warnings</th><th>Time control</th></tr></thead><tbody>
@@ -1731,7 +1731,7 @@ function editExam(id) {
   $("op").value = ts(x.opensAt); $("cl").value = ts(x.closesAt);
   $("ac").value = x.code || ""; $("pk").value = x.pick || "";
   $("qs").value = ""; $("sb").checked = false;
-  $("info").textContent = "Editing ΓÇö change anything, then press Save changes.";
+  $("info").textContent = "Editing — change anything, then press Save changes.";
   $("title2").textContent = "Edit exam: " + x.title; $("cb").textContent = "Save changes"; $("cx").hidden = false;
   renderDraft(); $("title2").scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -1739,7 +1739,7 @@ function newExamIn(cid) { $("xc").value = cid || ""; $("title2").scrollIntoView(
 function dupExam(id) {
   editExam(id); editId = null; $("t").value += " (copy)";
   $("title2").textContent = "New exam (copy)"; $("cb").textContent = "Create exam";
-  $("info").textContent = "Copy loaded ΓÇö change what you need, then press Create exam.";
+  $("info").textContent = "Copy loaded — change what you need, then press Create exam.";
 }
 async function retake(e, s) {
   if (!(await confirmBox("Delete this student's result so they can take the exam again? The old result will be lost."))) return;
