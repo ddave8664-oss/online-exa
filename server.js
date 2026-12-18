@@ -1,21 +1,17 @@
-const express = require("express"), fs = require("fs"), crypto = require("crypto"), path = require("path");
+const express = require("express"), fs = require("fs"), crypto = require("crypto");
 const app = express();
 app.use(express.json({ limit: "12mb" }));
-app.use(express.static(path.join(__dirname, "public")));
-app.get("/", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "index.html"));
-});
+app.use(express.static("public"));
 
 // ---- Storage: SQLite database (built into Node 22.5+, nothing extra to install) ----
-const { DatabaseSync } = require("node:sqlite");
+const { DatabaseSync } = require("node:sqlite"), path = require("path");
 const hash = (p, s = crypto.randomBytes(8).toString("hex")) => s + ":" + crypto.scryptSync(p, s, 32).toString("hex");
 const check = (p, h) => hash(p, h.split(":")[0]) === h;
 const checkAsync = (p, h) => new Promise((ok, no) => { const [s, x] = h.split(":"); crypto.scrypt(p, s, 32, (e, k) => e ? no(e) : ok(k.toString("hex") === x)); });
 const TABLES = ["users", "exams", "attempts", "results", "bank", "courses", "notices"];
 const scryptP = (p, s) => new Promise((ok, no) => crypto.scrypt(p, s, 32, (e, k) => e ? no(e) : ok(k.toString("hex"))));
 const keyOf = (t, x) => (t === "attempts" || t === "results") ? `${x.examId}:${x.studentId}` : String(x.id);
-const dbPath = path.join(process.env.DATA_DIR || __dirname, "exam.db");   // set DATA_DIR on a host with a persistent disk
-const sql = new DatabaseSync(dbPath);
+const sql = new DatabaseSync(path.join(process.env.DATA_DIR || ".", "exam.db"));   // set DATA_DIR on a host with a persistent disk
 sql.exec("PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT); CREATE TABLE IF NOT EXISTS snaps (id INTEGER PRIMARY KEY AUTOINCREMENT, k TEXT NOT NULL, t INTEGER, img TEXT); CREATE INDEX IF NOT EXISTS snaps_k ON snaps(k);" +
   TABLES.map(t => `CREATE TABLE IF NOT EXISTS ${t} (id TEXT PRIMARY KEY, data TEXT NOT NULL);`).join(""));
 const sig = Object.fromEntries(TABLES.map(t => [t, new Map()]));   // last saved JSON per row, so only changed rows are written
@@ -25,8 +21,7 @@ if (nextRow) {
   db.next = +nextRow.v;
   for (const t of TABLES) db[t] = sql.prepare(`SELECT id, data FROM ${t} ORDER BY rowid`).all().map(r => { sig[t].set(r.id, r.data); return JSON.parse(r.data); });
 } else {                                                            // first run: import the old db.json if it exists, else create the admin
-  const oldFile = path.join(__dirname, "db.json");
-  const old = fs.existsSync(oldFile) ? JSON.parse(fs.readFileSync(oldFile)) : null;
+  const old = fs.existsSync("db.json") ? JSON.parse(fs.readFileSync("db.json")) : null;
   db = { next: old?.next || 2, ...Object.fromEntries(TABLES.map(t => [t, old?.[t] || []])) };
   if (!old) db.users.push({ id: 1, name: "Admin", username: "admin", role: "admin", pw: hash(process.env.ADMIN_PASSWORD || "admin123") });   // on a host, set ADMIN_PASSWORD before the first start
   else console.log("Imported db.json into exam.db (you can keep db.json as a backup)");
@@ -68,7 +63,7 @@ app.post("/api/login", async (req, res) => {
 app.post("/api/password", auth(), (req, res) => {
   const u = db.users.find(x => x.id === req.user.id), { old, new: nw } = req.body;
   if (!check(old || "", u.pw) || !nw || nw.length < 6) return res.status(400).json({ error: "Wrong current password, or new password is under 6 characters" });
-  u.pw = hash(nw); save("users"); res.json({ ok: true });
+  u.pw = hash(nw); save(); res.json({ ok: true });
 });
 
 // ---- Admin ----
@@ -77,17 +72,15 @@ app.post("/api/users", auth("admin"), (req, res) => {
   const { name, username, password, role } = req.body;
   if (!name || !username || !password || !["admin", "teacher", "student"].includes(role)) return res.status(400).json({ error: "Fill in all fields" });
   if (db.users.some(x => x.username === username)) return res.status(400).json({ error: "Username already taken" });
-  db.users.push({ id: db.next++, name, username, role, pw: hash(password) }); save("users"); res.json({ ok: true });
+  db.users.push({ id: db.next++, name, username, role, pw: hash(password) }); save(); res.json({ ok: true });
 });
 app.put("/api/users/:id/password", auth("admin"), (req, res) => {
   const u = db.users.find(x => x.id == req.params.id);
   if (!u || !req.body.password) return res.status(400).json({ error: "Invalid request" });
-  u.pw = hash(req.body.password); save("users"); res.json({ ok: true });
+  u.pw = hash(req.body.password); save(); res.json({ ok: true });
 });
 app.delete("/api/users/:id", auth("admin"), (req, res) => {
-  db.users = db.users.filter(u => u.id != req.params.id || u.id === req.user.id);
-  db.courses.forEach(c => { c.students = c.students.filter(x => x != req.params.id); });
-  save("users", "courses"); res.json({ ok: true });
+  db.users = db.users.filter(u => u.id != req.params.id || u.id === req.user.id); db.courses.forEach(c => { c.students = c.students.filter(x => x != req.params.id); }); save(); res.json({ ok: true });
 });
 app.get("/api/stats", auth("admin"), (req, res) => res.json({
   students: db.users.filter(u => u.role === "student").length, teachers: db.users.filter(u => u.role === "teacher").length,
@@ -101,14 +94,14 @@ app.post("/api/exams", auth("teacher"), (req, res) => {
   if (courseId && !db.courses.some(c => c.id === +courseId && c.teacherId === req.user.id)) return res.status(400).json({ error: "Choose one of your own courses" });
   db.exams.push({ id: db.next++, title, minutes: Math.min(300, Math.max(1, +minutes || 10)), pass: Math.min(100, Math.max(0, +pass || 50)),
     shuffle: !!shuffle, showAnswers: !!showAnswers, proctor: !!proctor, courseId: +courseId || null, opensAt: +opensAt || null, closesAt: +closesAt || null, code: String(code || "").trim(), pick: Math.max(0, +pick || 0), teacherId: req.user.id, questions });
-  save("exams"); res.json({ ok: true });
+  save(); res.json({ ok: true });
 });
 app.delete("/api/exams/:id", auth("teacher"), (req, res) => {
   const id = +req.params.id;
   if (!db.exams.some(e => e.id === id && e.teacherId === req.user.id)) return res.status(404).json({ error: "Exam not found" });
   db.exams = db.exams.filter(e => e.id !== id);
   db.attempts = db.attempts.filter(a => a.examId !== id); db.results = db.results.filter(r => r.examId !== id);
-  sql.prepare("DELETE FROM snaps WHERE k LIKE ?").run(`${id}:%`); save("exams", "attempts", "results"); res.json({ ok: true });
+  sql.prepare("DELETE FROM snaps WHERE k LIKE ?").run(`${id}:%`); save(); res.json({ ok: true });
 });
 app.get("/api/exams", auth("teacher", "student"), (req, res) => {
   if (req.user.role === "teacher") return res.json(db.exams.filter(e => e.teacherId === req.user.id));
@@ -288,7 +281,7 @@ const userInfo = id => { const u = db.users.find(x => x.id === id); return u ? {
 
 app.get("/api/backup", auth("admin"), (req, res) => {   // admin downloads a consistent copy of the database
   sql.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-  res.download(path.resolve(process.env.DATA_DIR || __dirname, "exam.db"), `exam-backup-${new Date().toISOString().slice(0, 10)}.db`);
+  res.download(path.resolve(process.env.DATA_DIR || ".", "exam.db"), `exam-backup-${new Date().toISOString().slice(0, 10)}.db`);
 });
 app.get("/api/public", (req, res) => res.json({ siteName: db.settings.siteName, allowSignup: !!db.settings.allowSignup, needsCode: !!db.settings.signupCode }));
 const signups = new Map();   // simple per-connection limit: 10 sign-ups per hour
@@ -311,7 +304,7 @@ app.put("/api/settings", auth("admin"), (req, res) => {
   const b = req.body, st = db.settings;
   if (typeof b.siteName === "string" && b.siteName.trim()) st.siteName = b.siteName.trim().slice(0, 60);
   st.minutes = Math.min(300, Math.max(1, +b.minutes || st.minutes)); st.pass = Math.min(100, Math.max(0, +b.pass || st.pass));
-  st.shuffle = !!b.shuffle; st.showAnswers = !!b.showAnswers; st.allowSignup = !!b.allowSignup; st.signupCode = String(b.signupCode || "").trim().slice(0, 40); save(); res.json(st);
+  st.shuffle = !!b.shuffle; st.showAnswers = !!b.showAnswers; st.allowSignup = !!b.allowSignup; st.signupCode = String(b.signupCode || "").trim().slice(0, 40); save("courses"); res.json(st);
 });
 app.get("/api/courses", auth(), (req, res) => {
   const u = req.user;
@@ -373,7 +366,7 @@ app.post("/api/grade", auth("teacher"), (req, res) => {
   r.pending = r.essays.filter(y => y.mark === null).length;
   r.percent = Math.round(r.score / r.total * 100);
   r.passed = r.pending ? null : r.percent >= (e.pass ?? 50);
-  save("results"); res.json({ ok: true });
+  save(); res.json({ ok: true });
 });
 
 // ---- Question bank (per teacher) ----
@@ -381,10 +374,10 @@ app.get("/api/bank", auth("teacher"), (req, res) => res.json(db.bank.filter(b =>
 app.post("/api/bank", auth("teacher"), (req, res) => {
   const { subject, questions } = req.body;
   if (!subject || !questions?.length) return res.status(400).json({ error: "Subject and questions are required" });
-  questions.forEach(q => db.bank.push({ id: db.next++, teacherId: req.user.id, subject, q })); save("bank"); res.json({ ok: true });
+  questions.forEach(q => db.bank.push({ id: db.next++, teacherId: req.user.id, subject, q })); save(); res.json({ ok: true });
 });
 app.delete("/api/bank/:id", auth("teacher"), (req, res) => {
-  db.bank = db.bank.filter(b => !(b.id == req.params.id && b.teacherId === req.user.id)); save("bank"); res.json({ ok: true });
+  db.bank = db.bank.filter(b => !(b.id == req.params.id && b.teacherId === req.user.id)); save(); res.json({ ok: true });
 });
 
 const PORT = process.env.PORT || 3000;
