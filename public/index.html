@@ -509,7 +509,7 @@ function logout() {
   if (cur && !cur.done) return toast("Submit the exam before logging out.", "error");
   clearInterval(timer); clearInterval(pollT); clearInterval(liveT); stopCam(); $("cam")?.remove(); cur = null;
   document.querySelectorAll(".scrim").forEach(x => x.remove());
-  localStorage.removeItem("me"); me = null; home(false);
+  localStorage.removeItem("me"); me = null; if (typeof home === "function") { home(false); } else if (typeof loginView === "function") { loginView(); }
 }
 
 // ---------- theme, toasts, dialogs ----------
@@ -597,7 +597,7 @@ function topbar(opts = {}) {
 }
 function brandHome() {
   if (cur && !cur.done) return toast("Submit the exam before leaving this page.", "error");
-  home(false);
+  if (typeof home === "function") { home(false); } else if (typeof loginView === "function") { loginView(); }
 }
 if (typeof window.toggleTheme !== "function") {
   window.toggleTheme = function () {
@@ -708,7 +708,7 @@ async function login() {
     me = await api("login", "POST", { username: $("u").value.trim(), password: $("p").value });
     localStorage.setItem("me", JSON.stringify(me));
     toast(`Welcome back, ${firstName(me.name)}.`, "success");
-    home(false);
+    if (typeof home === "function") { home(false); } else if (typeof loginView === "function") { loginView(); }
   } catch (x) {
     if ($("e")) $("e").textContent = x.message;
     if (btn) { btn.disabled = false; btn.textContent = "Log in"; }
@@ -1840,9 +1840,9 @@ document.addEventListener("click", e => {
   }
 });
 setInterval(tickDeadlines, 30000);
-home(false);
+if (typeof home === "function") { home(false); } else if (typeof loginView === "function") { loginView(); }
   if (typeof home === "function") {
-    home(false);
+    if (typeof home === "function") { home(false); } else if (typeof loginView === "function") { loginView(); }
   } else if (typeof loginView === "function") {
     loginView();
   }
