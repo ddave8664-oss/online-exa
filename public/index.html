@@ -1841,6 +1841,11 @@ document.addEventListener("click", e => {
 });
 setInterval(tickDeadlines, 30000);
 home(false);
+  if (typeof home === "function") {
+    home(false);
+  } else if (typeof loginView === "function") {
+    loginView();
+  }
 </script>
 </body>
 </html>
