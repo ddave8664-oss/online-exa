@@ -406,6 +406,23 @@ table.table{width:100%;border-collapse:collapse;font-size:.88rem;min-width:560px
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
+
+/* Left dark navy sidebar + gold accent */
+.layout{display:grid;grid-template-columns:256px minmax(0,1fr);min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;background:linear-gradient(180deg,#09172a 0%,#06101e 100%);color:#f8fafc;border-right:1px solid rgba(212,160,23,.35);display:flex;flex-direction:column;padding:18px 14px;gap:14px;overflow-y:auto}
+.sidebar .brand{display:flex;align-items:center;gap:10px;padding:4px 6px 12px;border-bottom:1px solid rgba(255,255,255,.1)}
+.sidebar .brand-logo{width:38px;height:38px;border-radius:10px;background:#fff;border:2px solid var(--gold);padding:2px;object-fit:contain}
+.sidebar .brand-name{font-size:.92rem;font-weight:700;color:#fff}
+.sidebar .brand-sub{font-size:.7rem;color:#cbd5e1}
+.snav{display:flex;flex-direction:column;gap:4px;flex:1}
+.slink{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:1px solid transparent;color:#cbd5e1;padding:9px 11px;border-radius:10px;font-size:.86rem;font-weight:600}
+.slink:hover,.slink.active,.slink[aria-current="page"]{background:rgba(212,160,23,.14);color:#fff;border-color:rgba(212,160,23,.45)}
+.sfoot{display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1)}
+.sfoot .btn{justify-content:flex-start;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:#f8fafc}
+.sfoot .btn:hover{border-color:var(--gold)}
+.main-col{min-width:0;display:flex;flex-direction:column}
+.main-col .wrap{width:100%;max-width:1240px;margin:0 auto;padding:24px 22px 54px}
+@media (max-width:900px){.layout{grid-template-columns:1fr}.sidebar{position:static;height:auto}}
 </style>
 </head>
 <body>
@@ -583,33 +600,59 @@ function brandHome() {
   home(false);
 }
 function shell(title, html, opts = {}) {
-  document.title = title + " · Bule Hora Exam Portal";
-  app.innerHTML = topbar(opts) + `<main class="wrap">${html}<footer class="foot">Bule Hora University · Online Examination Portal</footer></main>`;
-}
-function goSec(id) {
-  const el = $(id); if (!el) return;
-  el.scrollIntoView({ behavior: "smooth", block: "start" });
-  el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
-}
-function loading() {
-  app.innerHTML = (me ? topbar() : "") + `<main class="wrap"><div class="skeleton-wrap"><div class="skel title"></div><div class="statgrid">${'<div class="skel kpi"></div>'.repeat(6)}</div><div class="skel block"></div><div class="skel block"></div></div></main>`;
-}
-function errorView(msg) {
-  app.innerHTML = (me ? topbar() : "") + `<main class="wrap"><div class="state"><div class="state-ico">${icon("alert")}</div><h2>Couldn't load this page</h2><p>${esc(msg)}</p><button class="btn primary" onclick="home(false)">${icon("refresh")} Try again</button></div></main>`;
-}
-async function home(keepScroll = true) {
-  const y = keepScroll ? window.scrollY : 0;
-  clearInterval(timer); clearInterval(pollT);
-  if (cur && !cur.done) cur = null;
-  if (!me) return loginView();
-  const view = ({ admin: adminView, teacher: teacherView, student: studentView })[me.role];
-  if (!view) { localStorage.removeItem("me"); me = null; return loginView(); }
-  loading();
-  try { await view(); if (keepScroll) requestAnimationFrame(() => window.scrollTo({ top: y })); }
-  catch (x) { errorView(x.message || "Something went wrong."); }
-}
+  const u = (typeof me === "object" && me) ? me : {};
+  const role = u.role || "student";
+  const name = u.name || "User";
+  const username = u.username || "";
+  const navItems = role === "admin"
+    ? [
+        ["sec-overview", "Overview", "grid"],
+        ["sec-users", "Users", "users"],
+        ["sec-courses", "Courses", "book"],
+        ["sec-announcements", "Notices", "bell"],
+        ["sec-results", "Results", "chart"],
+        ["sec-settings", "Settings", "settings"]
+      ]
+    : role === "teacher"
+      ? [
+          ["sec-overview", "Overview", "grid"],
+          ["sec-live", "Live exams", "live"],
+          ["sec-grading", "Grading", "edit"],
+          ["sec-exams", "Exams", "file"],
+          ["sec-builder", "Builder", "plus"],
+          ["sec-results", "Results", "chart"]
+        ]
+      : [
+          ["sec-overview", "Overview", "grid"],
+          ["sec-exams", "My exams", "file"],
+          ["sec-results", "Results", "chart"],
+          ["sec-announcements", "Notices", "bell"]
+        ];
 
-// ---------- authentication ----------
+  document.title = `${title} · Bule Hora University`;
+  app.innerHTML = `<div class="layout">
+    <aside class="sidebar" aria-label="Primary navigation">
+      <a class="brand" href="#sec-overview" onclick="event.preventDefault();goSec('sec-overview')">
+        <img src="/logo.jpg" alt="Bule Hora University" class="brand-logo">
+        <span class="brand-text"><span class="brand-name">BHU Exam Portal</span><span class="brand-sub">${esc(role)}</span></span>
+      </a>
+      <nav class="snav">
+        ${navItems.map(([id, label, ico]) => `<button type="button" class="slink" data-sec="${id}" onclick="goSec('${id}')">${icon(ico)} ${esc(label)}</button>`).join("")}
+      </nav>
+      <div class="sfoot">
+        <div class="person" style="padding:4px 6px"><span class="avatar">${esc(initials(name))}</span><span><b style="color:#fff">${esc(firstName(name))}</b><small style="color:#94a3b8">@${esc(username)}</small></span></div>
+        <button type="button" class="btn sm" onclick="toggleTheme()">${icon("moon")} Theme</button>
+        <button type="button" class="btn sm" onclick="changeMyPw()">${icon("key")} Password</button>
+        <button type="button" class="btn sm" onclick="logout()">${icon("logout")} Logout</button>
+      </div>
+    </aside>
+    <div class="main-col">
+      <main class="wrap">${html}</main>
+    </div>
+  </div>`;
+  tickDeadlines();
+  if (opts.after) opts.after();
+}
 function loginView() {
   document.title = "Log in · Bule Hora University";
   app.innerHTML = `<div class="auth">
