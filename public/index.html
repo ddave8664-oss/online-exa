@@ -599,6 +599,19 @@ function brandHome() {
   if (cur && !cur.done) return toast("Submit the exam before leaving this page.", "error");
   home(false);
 }
+if (typeof window.toggleTheme !== "function") {
+  window.toggleTheme = function () {
+    const cur = document.documentElement.getAttribute("data-theme") || "light";
+    const next = cur === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("theme", next); } catch (_) {}
+  };
+}
+if (typeof window.changeMyPw !== "function") {
+  window.changeMyPw = function () {
+    if (typeof goSec === "function") goSec("sec-settings");
+  };
+}
 function shell(title, html, opts = {}) {
   const u = (typeof me === "object" && me) ? me : {};
   const role = u.role || "student";
